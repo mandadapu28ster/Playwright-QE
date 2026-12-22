@@ -18,7 +18,8 @@ Useful variations:
 | API tests only (no browser) | `npm run test:api` |
 | Watch the browser | `npm run test:headed` |
 | One browser only | `npx playwright test --project=webkit` (also `chromium`, `firefox`) |
-| Smoke tests only | `npx playwright test --grep @smoke` |
+| Smoke tests (1 UI + 1 API) | `npm run test:smoke` |
+| Full end-to-end set | `npm run test:e2e` |
 | Type check | `npm run typecheck` |
 | Different target site | `BASE_URL=https://example.com/ npm test` |
 

@@ -1,6 +1,6 @@
 import { test } from '../framework/fixtures';
 
-test.describe('Calculate holiday entitlement', () => {
+test.describe('Calculate holiday entitlement', { tag: '@e2e' }, () => {
   const daysPerWeekCases = [
     { days: '5', expected: '28 days holiday' },
     { days: '3', expected: '16.8 days holiday' },
@@ -8,7 +8,9 @@ test.describe('Calculate holiday entitlement', () => {
   ];
 
   for (const { days, expected } of daysPerWeekCases) {
-    test(`full leave year, ${days} days a week gives ${expected} @smoke`, async ({ wizard }) => {
+    // Only the 5-days case is the UI smoke test
+    const tag = days === '5' ? ['@smoke'] : [];
+    test(`full leave year, ${days} days a week gives ${expected}`, { tag }, async ({ wizard }) => {
       await wizard.answerIrregularHours(false);
       await wizard.selectBasis('days worked per week');
       await wizard.selectLeaveYear('for a full leave year');

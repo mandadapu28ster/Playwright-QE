@@ -16,8 +16,8 @@ interface Division {
 }
 type AllDivisions = Record<string, Division>;
 
-test.describe('GOV.UK Bank Holidays API @api', () => {
-  test('returns JSON with all three UK divisions @smoke', async ({ request }) => {
+test.describe('GOV.UK Bank Holidays API', { tag: '@e2e' }, () => {
+  test('returns JSON with all three UK divisions', { tag: '@smoke' }, async ({ request }) => {
     const response = await request.get('bank-holidays.json');
 
     expect(response.status()).toBe(200);
