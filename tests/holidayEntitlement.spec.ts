@@ -1,35 +1,36 @@
-import { test, expect, Page } from '@playwright/test';
-import { URL } from "../framework/constants/configurations";
-import {EntitlementPage} from "../pageobjects/EntitlementPage";
-import {EntitleBasePage} from "../pageobjects/EntitleBasePage";
-import {CalculateEntitlment} from "../pageobjects/CalculateEntitlement";
+import { test } from '../framework/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await page.goto(URL.toString());
-  const entitlementPage = await new EntitlementPage(page).getEntitlementPage();
-  await entitlementPage.clickStartButton();
-})
+test.describe('Calculate holiday entitlement', () => {
+  const daysPerWeekCases = [
+    { days: '5', expected: '28 days holiday' },
+    { days: '3', expected: '16.8 days holiday' },
+    { days: '6', expected: '28 days holiday' }, // statutory cap
+  ];
 
-test.describe('Calculate holiday Entitlement', () => {
+  for (const { days, expected } of daysPerWeekCases) {
+    test(`full leave year, ${days} days a week gives ${expected} @smoke`, async ({ wizard }) => {
+      await wizard.answerIrregularHours(false);
+      await wizard.selectBasis('days worked per week');
+      await wizard.selectLeaveYear('for a full leave year');
+      await wizard.enterDaysPerWeek(days);
+      await wizard.expectEntitlement(expected);
+    });
+  }
 
-    test('calculate holioday entilement based upon work days in a week', async ({ page }) => {
-      const entitlementPage = await new EntitleBasePage(page).getEntitlementPage();
-      await entitlementPage.selectDaysWorkedWeek();
-      const calculateEntitlementPage = await new CalculateEntitlment(page).getCalculateEntitlment()
-      await calculateEntitlementPage.getCalculateEntitlment();
-      await calculateEntitlementPage.selectFullLeaveYear();
-      await calculateEntitlementPage.fillDaysPerWeek("5");
-      await calculateEntitlementPage.validateEntitlement("28 days holiday");
+  test('rejects more than 7 days a week', async ({ wizard }) => {
+    await wizard.answerIrregularHours(false);
+    await wizard.selectBasis('days worked per week');
+    await wizard.selectLeaveYear('for a full leave year');
+    await wizard.enterDaysPerWeek('8');
+    await wizard.expectError('There are only 7 days in a week');
   });
 
-  test('calculate holioday entilement based annualised hours and verify error message', async ({ page }) => {
-    const entitlementPage = await new EntitleBasePage(page).getEntitlementPage();
-    await entitlementPage.selectAnnualisedHours();
-    await entitlementPage.selectPartWayThroughALeaveYear();
-    const calculateEntitlementPage = await new CalculateEntitlment(page).getCalculateEntitlment()
-    await calculateEntitlementPage.fillEmploymentDate("02","08","2008");
-    await calculateEntitlementPage.fillLeavetDate("02","08","2010");
-    await calculateEntitlementPage.verifyEntitlementMessage();
+  test('annualised hours: leave year start after employment start shows an error', async ({ wizard }) => {
+    await wizard.answerIrregularHours(false);
+    await wizard.selectBasis('annualised hours');
+    await wizard.selectLeaveYear('for someone starting part way through a leave year');
+    await wizard.enterDate({ day: '02', month: '08', year: '2008' }); // employment start
+    await wizard.enterDate({ day: '02', month: '08', year: '2010' }); // leave year start
+    await wizard.expectError('Your leave year start date must be earlier than your employment start date');
   });
-
 });
