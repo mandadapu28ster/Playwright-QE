@@ -14,13 +14,15 @@ Useful variations:
 
 | Goal | Command |
 |---|---|
+| UI tests only (3 browsers) | `npm run test:ui` |
+| API tests only (no browser) | `npm run test:api` |
 | Watch the browser | `npm run test:headed` |
 | One browser only | `npx playwright test --project=webkit` (also `chromium`, `firefox`) |
 | Smoke tests only | `npx playwright test --grep @smoke` |
 | Type check | `npm run typecheck` |
 | Different target site | `BASE_URL=https://example.com/ npm test` |
 
-By default tests run on chromium, firefox and webkit.
+`npm test` runs everything: the UI tests on chromium, firefox and webkit, plus the API tests.
 
 ## Reports
 After a run, `npm run report` serves the Allure report (`allure-results`) in your browser, with
@@ -33,7 +35,8 @@ step status, execution time and graphs. On failures, traces, screenshots and vid
 - `framework/fixtures.ts` - custom Playwright fixtures (`startPage`, `wizard`); tests just request what they need
 - `framework/constants/configurations.ts` - base URL (overridable with `BASE_URL`)
 - `pageObjects/` - `StartPage` and `HolidayEntitlementPage` (the whole question wizard), using role/label locators
-- `tests/` - data-driven specs
+- `tests/` - data-driven UI specs
+- `tests/api/` - API tests against the public [GOV.UK Bank Holidays API](https://www.gov.uk/bank-holidays.json) (no key needed), using Playwright's built-in `request` fixture, so web and API testing share one framework and report. Override the host with `API_BASE_URL`
 - `playwright.config.ts` - browsers, retries, traces and reporters
 
 ## CI
@@ -43,11 +46,12 @@ on weekdays at 06:00 UTC (to catch changes to the live site) and on demand. It u
 the artifact and run `npx allure open allure-report`.
 
 ## Possible improvements
-1. Cover the other calculation modes (hours worked, shifts, compressed hours, irregular hours)
-2. Tag tests with unique IDs and integrate a test management tool such as TestRail
-3. Add accessibility checks with `@axe-core/playwright`, and linting with `eslint-plugin-playwright`
-4. Move the framework into the dev project (mono-repo) so Dev and QA maintain tests together in CI
-5. Extend to email/communication validation with a third-party tool such as Mailosaur
-6. Upgrade `allure-playwright` to v3
+1. Add API tests that need write access (POST/PUT/DELETE) against a containerised API using Testcontainers
+2. Cover the other calculation modes (hours worked, shifts, compressed hours, irregular hours)
+3. Tag tests with unique IDs and integrate a test management tool such as TestRail
+4. Add accessibility checks with `@axe-core/playwright`, and linting with `eslint-plugin-playwright`
+5. Move the framework into the dev project (mono-repo) so Dev and QA maintain tests together in CI
+6. Extend to email/communication validation with a third-party tool such as Mailosaur
+7. Upgrade `allure-playwright` to v3
 
 This framework is IDE agnostic and can be loaded in any IDE.

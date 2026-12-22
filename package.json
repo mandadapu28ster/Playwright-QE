@@ -8,7 +8,9 @@
     "test:headed": "playwright test --headed",
     "test:chromium": "playwright test --project=chromium",
     "report": "allure serve allure-results",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium --project=firefox --project=webkit"
   },
   "keywords": [],
   "author": "Rao",

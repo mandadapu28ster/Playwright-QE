@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { testPlanFilter } from 'allure-playwright/dist/testplan';
-import { BASE_URL } from './framework/constants/configurations';
+import { API_BASE_URL, BASE_URL } from './framework/constants/configurations';
 
 const isCI = !!process.env.CI;
 
@@ -24,8 +24,11 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    // UI tests, run in each browser
+    { name: 'chromium', testIgnore: /api\//, use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testIgnore: /api\//, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testIgnore: /api\//, use: { ...devices['Desktop Safari'] } },
+    // API tests: no browser needed, uses Playwright's `request` fixture
+    { name: 'api', testMatch: /api\/.*\.spec\.ts/, use: { baseURL: API_BASE_URL } },
   ],
 });
